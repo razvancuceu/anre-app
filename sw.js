@@ -1,7 +1,8 @@
 // Offline: întâi rețeaua (ca actualizările să apară imediat), apoi cache-ul.
-const CACHE = "anre-v1";
+const CACHE = "anre-v3";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "questions.js", "manifest.webmanifest",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+  "fonts/geist-latin-wght-normal.woff2", "fonts/geist-latin-ext-wght-normal.woff2", "fonts/geist-mono-latin-wght-normal.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
