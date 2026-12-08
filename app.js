@@ -47,7 +47,7 @@ const I={
  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-const ring=(pct,label,cls="")=>`<div class="ring ${cls}"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="16"/><circle class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,pct))} 100"/></svg><b>${label}</b></div>`;
+const ring=(pct,label,cls="")=>`<div class="ring ${cls}"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="16"/><circle class="fg" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,pct))} 100"${pct>0?"":` style="display:none"`}/></svg><b>${label}</b></div>`;
 const empty=(icon,title,text,btn)=>`<div class="empty"><span class="ibox">${ic(icon)}</span><h2>${title}</h2><p>${text}</p>${btn||`<a class="btn btn-pri" href="#/">Înapoi la panou</a>`}</div>`;
 const srcHTML=q=>q.src?`<p class="src">${ic("doc")}<span>Sursa: ${esc(q.src)}</span></p>`:"";
 
@@ -86,7 +86,7 @@ function landing(){
    <p class="fine">Gratuit · fără cont · progresul rămâne pe dispozitivul tău</p>
   </div>
   ${demo?`<div class="hero-demo" aria-hidden="true"><div class="demo">
-   <div class="demo-top"><span class="qmeta">${CATS[demo.cat]||""}</span><span class="mono">14 / ${pool().length||ALL.length}</span></div>
+   <div class="demo-top"><span class="qmeta">${CATS[demo.cat]||""}</span><span>Învățare</span></div>
    <p class="demo-q">${esc(demo.q)}</p>
    ${demo.o.map((o,k)=>`<div class="demo-opt ${k===demo.a?"ok":""}"><span class="key">${L[k]}</span><span>${esc(o)}</span>${k===demo.a?ic("check"):""}</div>`).join("")}
    <div class="demo-expl">${ic("bolt")}<span>${esc(short(demo.e))}</span></div>
