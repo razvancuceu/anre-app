@@ -36,7 +36,7 @@ function home(){
    <a class="tile" href="#/search"><span class="ic">🔍</span><b>Căutare</b><small>în toată banca</small></a>
    <a class="tile" href="#/stats"><span class="ic">📊</span><b>Rezultate</b><small>${S.hist.length} simulări</small></a>
   </div>
-  <div class="card" style="margin-top:18px"><label class="mut">Grad de autorizare</label>
+  <div class="card" style="margin-top:18px"><label class="mut" for="g">Grad de autorizare</label>
    <select id="g">${GR.map(g=>`<option ${g===S.grade?"selected":""} value="${g}">Gradul ${g}${g==="I"?"":" (A+B)"}</option>`).join("")}</select></div>`;
   $("#g").onchange=e=>{S.grade=e.target.value;save();home()};
 }
@@ -55,7 +55,7 @@ function practice(title,list,{removeWhenCorrect=false,cats=false}={}){
     <div class="card"><div class="row"><span class="tag sp">${CATS[q.cat]||q.cat}</span>${starBtn(q)}</div>
      <p class="qtext">${esc(q.q)}</p><div id="opts">${optsHTML(q,order,null,false)}</div>
      <div id="fb"></div></div>
-    <div class="row"><button class="btn ghost" id="prev" ${i?"":"disabled"}>←</button><div class="sp"></div><button class="btn sec" id="ex">Arată explicația</button><button class="btn" id="next">Următoarea →</button></div>`;
+    <div class="row nav"><button class="btn ghost" id="prev" ${i?"":"disabled"}>←</button><div class="sp"></div><button class="btn sec" id="ex">Arată explicația</button><button class="btn" id="next">Următoarea →</button></div>`;
     bindFav();if(cats)bindChips();
     document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>pick(q,+b.dataset.o));
     $("#ex").onclick=()=>explain(q);$("#next").onclick=()=>{i++;show()};$("#prev").onclick=()=>{i--;show()};
@@ -66,9 +66,9 @@ function practice(title,list,{removeWhenCorrect=false,cats=false}={}){
     if(o===q.a){S.wrong=S.wrong.filter(x=>x!==q.id)} else if(!S.wrong.includes(q.id)){S.wrong.push(q.id)}
     save();
     if(o!==q.a)explain(q);
-    if(o===q.a&&removeWhenCorrect){$("#fb").innerHTML=`<p class="pass">✔ Corect. Scoasă din „Greșelile mele”.</p>`}
+    if(o===q.a&&removeWhenCorrect){$("#fb").insertAdjacentHTML("afterbegin",`<p class="pass">✔ Corect. Scoasă din „Greșelile mele”.</p>`)}
   }
-  function explain(q){$("#fb").innerHTML+=`<div class="expl"><b>Răspuns corect:</b> ${esc(q.o[q.a])}<br>${esc(q.e||"Fără explicație încă.")}</div>`;$("#ex").disabled=true}
+  function explain(q){if($("#fb .expl"))return;$("#fb").insertAdjacentHTML("beforeend",`<div class="expl"><b>Răspuns corect:</b> ${esc(q.o[q.a])}<br>${esc(q.e||"Fără explicație încă.")}</div>`);$("#ex").disabled=true}
   function chips(){return `<div class="chips"><button class="chip ${cat==="all"?"on":""}" data-c="all">Toate</button>${Object.keys(CATS).map(c=>`<button class="chip ${cat===c?"on":""}" data-c="${c}">${CATS[c]}</button>`).join("")}</div>`}
   function bindChips(){document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.c;build()})}
   build();
@@ -82,7 +82,7 @@ function sim(){
     app.innerHTML=`<div class="row"><b class="sp">Simulare · Grad ${S.grade}</b><span class="timer" id="tm"></span></div>
     <div class="grid">${qs.map((_,k)=>`<button class="gb ${ans[k]!==null?"ans":""} ${k===i?"cur":""}" data-k="${k}">${k+1}</button>`).join("")}</div>
     <div class="card"><div class="row"><span class="tag sp">Întrebarea ${i+1} / ${qs.length}</span>${starBtn(q)}</div><p class="qtext">${esc(q.q)}</p>${optsHTML(q,orders[i],ans[i],false)}</div>
-    <div class="row"><button class="btn ghost" id="p" ${i?"":"disabled"}>←</button><div class="sp"></div>${i<qs.length-1?`<button class="btn" id="n">Următoarea →</button>`:""}<button class="btn sec" id="f">Termină</button></div>`;
+    <div class="row nav"><button class="btn ghost" id="p" ${i?"":"disabled"}>←</button><div class="sp"></div>${i<qs.length-1?`<button class="btn" id="n">Următoarea →</button>`:""}<button class="btn sec" id="f">Termină</button></div>`;
     bindFav();tick();
     document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.o;render()});
     document.querySelectorAll(".gb").forEach(b=>b.onclick=()=>{i=+b.dataset.k;render()});
@@ -121,13 +121,14 @@ function search(){
 function stats(){
   const h=S.hist.slice().reverse();
   app.innerHTML=`<h2>Rezultate simulări</h2>${h.length?h.map(x=>`<div class="card row"><span class="sp">${new Date(x.t).toLocaleString("ro-RO")} · grad ${x.grade}</span><b>${x.ok}/${x.total}</b><b class="${x.passed?"pass":"fail"}">${x.passed?"ADMIS":"RESPINS"}</b></div>`).join(""):`<div class="card">Nicio simulare încă.</div>`}
-  <div class="card"><p class="mut">Datele sunt salvate doar în acest browser.</p><button class="btn ghost" id="exp">Exportă progres</button> <button class="btn ghost" id="rs">Șterge tot progresul</button></div>`;
+  <div class="card"><p class="mut">Datele sunt salvate doar în acest browser.</p><div class="row"><button class="btn ghost" id="exp">Exportă progres</button><button class="btn ghost" id="rs">Șterge tot progresul</button></div></div>`;
   $("#rs").onclick=()=>{if(confirm("Ștergi tot progresul?")){localStorage.removeItem(KEY);location.reload()}};
   $("#exp").onclick=()=>{const a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify(S));a.download="progres-anre.json";a.click()};
 }
 
 function route(){
   stopTimer();const r=location.hash.replace("#/","")||"";
+  $("#gradeBadge").textContent=`Grad ${S.grade}`;
   const own=ids=>()=>ids().map(id=>BYID[id]).filter(Boolean);
   if(r==="learn")practice("Învățare",pool,{cats:true});
   else if(r==="wrong")practice("Greșelile mele",own(()=>S.wrong),{removeWhenCorrect:true});
@@ -136,4 +137,5 @@ function route(){
   window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);route();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn("Service worker:",e));
 })();
